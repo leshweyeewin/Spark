@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Coffee, Play, Pause, RotateCcw, Clock, CheckSquare, Square, PenTool, Sparkles, ArrowLeft, Lightbulb, X, ChevronRight, MessageSquare } from "lucide-react";
+import { Coffee, Play, Pause, RotateCcw, Clock, CheckSquare, Square, PenTool, Sparkles, ArrowLeft, Lightbulb, X, ChevronRight, ChevronLeft, MessageSquare, Maximize2, Minimize2 } from "lucide-react";
 import { CoffeePlan, QuestionItem } from "../types";
 
 const CONVERSATION_TIPS = [
@@ -50,6 +50,8 @@ export const PocketMode: React.FC<PocketModeProps> = ({
   const [timerMode, setTimerMode] = useState<"countdown" | "stopwatch">("countdown");
   const [checkedQuestionIds, setCheckedQuestionIds] = useState<string[]>([]);
   const [liveNotes, setLiveNotes] = useState("");
+  const [isZenMode, setIsZenMode] = useState(false);
+  const [currentZenQuestionIndex, setCurrentZenQuestionIndex] = useState(0);
 
   // Toast notification state
   const [tipIndex, setTipIndex] = useState(0);
@@ -133,6 +135,165 @@ export const PocketMode: React.FC<PocketModeProps> = ({
 
   const activePhase = plan.agendaPhases[currentPhaseIndex] || plan.agendaPhases[0];
 
+  // Distraction-free Zen Mode view
+  if (isZenMode) {
+    const currentQ = selectedQuestions[currentZenQuestionIndex] || selectedQuestions[0];
+    const isCurrentQChecked = currentQ ? checkedQuestionIds.includes(currentQ.id) : false;
+
+    return (
+      <div className="min-h-[75vh] bg-[#2C1A11] text-[#FFFDF9] rounded-3xl p-6 sm:p-10 flex flex-col justify-between space-y-8 shadow-2xl border border-[#4A3020] animate-fade-in relative max-w-4xl mx-auto">
+        {/* Top Header Controls in Zen Mode */}
+        <div className="flex items-center justify-between border-b border-[#4A3020] pb-6">
+          <div className="flex items-center gap-3">
+            <span className="p-2 bg-[#FEF3C7] text-[#78350F] rounded-xl border border-[#FDE68A]">
+              <Sparkles className="w-5 h-5" />
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FDE68A] bg-[#3D2619] px-2.5 py-0.5 rounded-full border border-[#4A3020]">
+                  Zen Focus Mode Active
+                </span>
+                <span className="text-[10px] uppercase font-bold text-[#E5D9CC]">
+                  {plan.personRole}
+                </span>
+              </div>
+              <p className="text-xs text-[#E5D9CC]/80 font-sans mt-0.5">
+                Distraction-free focus on timer and active conversation question.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsZenMode(false)}
+            className="px-4 py-2.5 bg-[#3D2619] hover:bg-[#4A3020] text-[#FFFDF9] text-[10px] uppercase font-extrabold tracking-wider rounded-xl border border-[#4A3020] flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+          >
+            <Minimize2 className="w-4 h-4 text-[#FDE68A]" />
+            <span>Exit Zen Mode</span>
+          </button>
+        </div>
+
+        {/* Center Spotlight: Giant Timer & Focused Question */}
+        <div className="space-y-8 my-auto text-center">
+          {/* Big Timer */}
+          <div className="space-y-3">
+            <span className="text-[10px] uppercase tracking-[0.25em] font-extrabold text-[#FDE68A]">
+              {timerMode === "countdown" ? "Time Remaining" : "Elapsed Time"}
+            </span>
+            <div
+              className={`font-mono text-6xl sm:text-8xl font-black tracking-tight transition-colors ${
+                timerMode === "countdown" && isOverTime
+                  ? "text-rose-400 animate-pulse"
+                  : timerMode === "countdown" && remainingSeconds <= 300
+                  ? "text-amber-300 animate-pulse"
+                  : "text-[#FFFDF9]"
+              }`}
+            >
+              {timerMode === "countdown" ? formatCountdown(remainingSeconds) : formatTime(secondsElapsed)}
+            </div>
+
+            {/* Timer quick controls */}
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => setIsRunning(!isRunning)}
+                className={`px-6 py-3 text-white font-black text-xs uppercase tracking-widest rounded-xl cursor-pointer transition-all shadow-md flex items-center gap-2 ${
+                  isRunning ? "bg-amber-600 hover:bg-amber-700" : "bg-[#D97706] hover:bg-[#B45309]"
+                }`}
+              >
+                {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                <span>{isRunning ? "Pause" : "Start"}</span>
+              </button>
+              <button
+                onClick={() => {
+                  setIsRunning(false);
+                  setSecondsElapsed(0);
+                }}
+                className="p-3 bg-[#3D2619] text-[#FFFDF9] hover:bg-[#4A3020] rounded-xl cursor-pointer transition-colors border border-[#4A3020]"
+                title="Reset Timer"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Focused Question Box */}
+          {currentQ && (
+            <div className="bg-[#3D2619]/80 border border-[#4A3020] rounded-3xl p-6 sm:p-8 space-y-4 max-w-2xl mx-auto shadow-xl">
+              <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                <span className="bg-[#2C1A11] px-3 py-1 rounded-full border border-[#4A3020]">
+                  {currentQ.category}
+                </span>
+                <span>
+                  Question {currentZenQuestionIndex + 1} of {selectedQuestions.length}
+                </span>
+              </div>
+
+              <p className="text-xl sm:text-2xl font-serif italic text-[#FFFDF9] leading-relaxed font-medium">
+                "{currentQ.question}"
+              </p>
+
+              {/* Question Navigation Controls */}
+              <div className="flex items-center justify-between pt-4 border-t border-[#4A3020]">
+                <button
+                  disabled={currentZenQuestionIndex === 0}
+                  onClick={() => setCurrentZenQuestionIndex((prev) => Math.max(0, prev - 1))}
+                  className="px-3.5 py-2 bg-[#2C1A11] hover:bg-[#1E110A] disabled:opacity-30 text-[#FFFDF9] text-[10px] uppercase font-bold tracking-wider rounded-xl border border-[#4A3020] flex items-center gap-1 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Prev</span>
+                </button>
+
+                <button
+                  onClick={() => toggleCheckQuestion(currentQ.id)}
+                  className={`px-4 py-2 rounded-xl text-[10px] uppercase font-extrabold tracking-wider border flex items-center gap-2 transition-all cursor-pointer ${
+                    isCurrentQChecked
+                      ? "bg-emerald-900/80 text-emerald-200 border-emerald-700"
+                      : "bg-[#2C1A11] text-[#FDE68A] border-[#4A3020] hover:border-[#FDE68A]"
+                  }`}
+                >
+                  {isCurrentQChecked ? (
+                    <>
+                      <CheckSquare className="w-4 h-4 text-emerald-400" />
+                      <span>Asked & Checked</span>
+                    </>
+                  ) : (
+                    <>
+                      <Square className="w-4 h-4 text-[#FDE68A]" />
+                      <span>Mark as Asked</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  disabled={currentZenQuestionIndex === selectedQuestions.length - 1}
+                  onClick={() => setCurrentZenQuestionIndex((prev) => Math.min(selectedQuestions.length - 1, prev + 1))}
+                  className="px-3.5 py-2 bg-[#2C1A11] hover:bg-[#1E110A] disabled:opacity-30 text-[#FFFDF9] text-[10px] uppercase font-bold tracking-wider rounded-xl border border-[#4A3020] flex items-center gap-1 transition-all cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer info in Zen Mode */}
+        <div className="pt-4 border-t border-[#4A3020] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#E5D9CC]">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#FDE68A]" />
+            <span>Active Phase: <strong>{activePhase.title}</strong> ({activePhase.durationMinutes}m)</span>
+          </div>
+
+          <button
+            onClick={() => onFinishAndDraftFollowup(liveNotes)}
+            className="px-4 py-2 bg-[#D97706] hover:bg-[#B45309] text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer shadow-xs"
+          >
+            Finish Chat & Draft Note
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-fade-in">
       {/* Pocket Mode Editorial Header */}
@@ -167,13 +328,22 @@ export const PocketMode: React.FC<PocketModeProps> = ({
             <h1 className="text-2xl font-serif font-black text-[#FFFDF9] mt-1">
               {plan.personRole} Coffee Chat
             </h1>
-            <button
-              onClick={handleNextTip}
-              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-[#3D2619] hover:bg-[#4A3020] text-[#FDE68A] text-[10px] uppercase font-extrabold tracking-wider rounded-lg border border-[#4A3020] transition-all cursor-pointer"
-            >
-              <Lightbulb className="w-3.5 h-3.5 text-[#FDE68A]" />
-              <span>Get Conversation Tip</span>
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={handleNextTip}
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-[#3D2619] hover:bg-[#4A3020] text-[#FDE68A] text-[10px] uppercase font-extrabold tracking-wider rounded-lg border border-[#4A3020] transition-all cursor-pointer"
+              >
+                <Lightbulb className="w-3.5 h-3.5 text-[#FDE68A]" />
+                <span>Get Conversation Tip</span>
+              </button>
+              <button
+                onClick={() => setIsZenMode(true)}
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#78350F] text-[10px] uppercase font-extrabold tracking-wider rounded-lg border border-[#FDE68A] transition-all cursor-pointer shadow-xs"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-[#B45309]" />
+                <span>Zen Focus Mode</span>
+              </button>
+            </div>
           </div>
         </div>
 

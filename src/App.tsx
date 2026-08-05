@@ -9,6 +9,7 @@ import { FollowupModal } from "./components/FollowupModal";
 import { SavedPlansModal } from "./components/SavedPlansModal";
 import { AtmosphereBuilderModal, AtmosphereOverlay, ATMOSPHERE_THEMES, AtmosphereTheme } from "./components/AtmosphereBuilder";
 import { ChatHistoryView } from "./components/ChatHistoryView";
+import { FloatingScratchpad } from "./components/FloatingScratchpad";
 import { CoffeePlan, QuestionItem, ChatHistoryEntry } from "./types";
 import { CoffeePlanRequest } from "./server/api";
 
@@ -342,6 +343,14 @@ export default function App() {
         onSelectTheme={handleSelectAtmosphere}
         showOverlayAnimation={showOverlay}
         onToggleOverlay={handleToggleOverlay}
+      />
+
+      {/* Floating Scratchpad Widget */}
+      <FloatingScratchpad
+        onSendToFollowup={(notesText) => {
+          setFollowupNotes(notesText);
+          setIsFollowupOpen(true);
+        }}
       />
 
       {/* Footer */}
