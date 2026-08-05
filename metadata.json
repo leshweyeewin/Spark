@@ -1,0 +1,6 @@
+{
+  "name": "Spark - The Coffee Chat Helper",
+  "description": "An effortless, cozy conversation plan generator for coffee chats, networking, and mentorship.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
