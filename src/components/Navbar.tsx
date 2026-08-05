@@ -54,10 +54,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Editorial Navigation */}
-        <nav className="flex items-center space-x-1.5 sm:space-x-3 text-[11px] uppercase tracking-widest font-bold overflow-x-auto py-1">
+        <nav className="flex items-center space-x-1 sm:space-x-2 text-[11px] uppercase tracking-widest font-bold overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1">
           <button
             onClick={() => setActiveTab("generator")}
-            className={`px-3 py-2 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
+            className={`px-2.5 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
               activeTab === "generator"
                 ? "bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]"
                 : "text-[#6B5344] hover:text-[#2C1A11] hover:bg-[#F5EFE6]"
@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab("topics")}
-            className={`px-3 py-2 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
+            className={`px-2.5 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
               activeTab === "topics"
                 ? "bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]"
                 : "text-[#6B5344] hover:text-[#2C1A11] hover:bg-[#F5EFE6]"
@@ -83,21 +83,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab("icebreakers")}
-            className={`px-3 py-2 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
+            className={`px-2.5 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
               activeTab === "icebreakers"
                 ? "bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]"
                 : "text-[#6B5344] hover:text-[#2C1A11] hover:bg-[#F5EFE6]"
             }`}
           >
             <BookOpen className="w-3.5 h-3.5 text-[#B45309]" />
-            <span className="hidden md:inline">Icebreaker Bank</span>
+            <span className="hidden md:inline">Icebreakers</span>
             <span className="md:hidden">Library</span>
           </button>
 
           {hasActivePlan && (
             <button
               onClick={() => setActiveTab("pocket")}
-              className={`px-3 py-1.5 text-[10px] uppercase tracking-wider font-extrabold flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shadow-xs shrink-0 ${
+              className={`px-2.5 py-1.5 text-[10px] uppercase tracking-wider font-extrabold flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shadow-xs shrink-0 ${
                 activeTab === "pocket"
                   ? "bg-[#2C1A11] text-[#FFFDF9] border border-[#2C1A11]"
                   : "bg-[#D97706] text-white hover:bg-[#B45309]"
@@ -111,14 +111,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab("saved")}
-            className={`px-3 py-2 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
+            className={`px-2.5 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
               activeTab === "saved"
                 ? "bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]"
                 : "text-[#6B5344] hover:text-[#2C1A11] hover:bg-[#F5EFE6]"
             }`}
           >
             <Bookmark className="w-3.5 h-3.5 text-[#B45309]" />
-            <span className="hidden sm:inline">Saved Plans</span>
+            <span className="hidden sm:inline">Saved</span>
             {savedCount > 0 && (
               <span className="bg-[#2C1A11] text-[#FFFDF9] text-[10px] px-1.5 py-0.5 rounded-full font-bold">
                 {savedCount}
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab("history")}
-            className={`px-3 py-2 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
+            className={`px-2.5 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer rounded-lg shrink-0 ${
               activeTab === "history"
                 ? "bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A]"
                 : "text-[#6B5344] hover:text-[#2C1A11] hover:bg-[#F5EFE6]"
@@ -146,12 +146,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Atmosphere Builder Selector Trigger */}
           <button
             onClick={onOpenAtmosphere}
-            className="px-3 py-2 bg-[#FAF6EE] hover:bg-[#FEF3C7] text-[#2C1A11] border border-[#E5D9CC] hover:border-[#FDE68A] transition-all cursor-pointer rounded-lg flex items-center gap-1.5 shrink-0"
+            className="px-2.5 py-1.5 bg-[#FAF6EE] hover:bg-[#FEF3C7] text-[#2C1A11] border border-[#E5D9CC] hover:border-[#FDE68A] transition-all cursor-pointer rounded-lg flex items-center gap-1.5 shrink-0"
             title="Open Atmosphere Builder & Mood Themes"
           >
             {getAtmosphereIcon()}
-            <span className="hidden lg:inline text-[10px] font-extrabold">{currentThemeName}</span>
-            <span className="lg:hidden text-[10px] font-extrabold">Atmosphere</span>
+            <span className="hidden xl:inline text-[10px] font-extrabold">{currentThemeName}</span>
+            <span className="xl:hidden text-[10px] font-extrabold">Atmosphere</span>
           </button>
         </nav>
       </div>

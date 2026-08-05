@@ -23,6 +23,7 @@ import {
   BarChart3,
   LineChart as LineIcon,
 } from "lucide-react";
+import { NetworkingGoalTracker } from "./NetworkingGoalTracker";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -258,6 +259,9 @@ export const ChatHistoryView: React.FC<ChatHistoryViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Networking Goal Tracker (Monthly Progress Relative to History) */}
+      <NetworkingGoalTracker history={history} onPlanNewChat={onStartNewChat} />
 
       {/* Networking Effectiveness & Vibe Score Trends Dashboard */}
       {history.length > 0 && (

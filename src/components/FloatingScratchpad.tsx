@@ -1,5 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { StickyNote, ChevronDown, ChevronUp, Copy, Check, Trash2, Plus, Sparkles, X } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { StickyNote, ChevronDown, Copy, Check, Trash2, Plus, Sparkles, X, Mic, MicOff, Volume2 } from "lucide-react";
+
+declare global {
+  interface Window {
+    SpeechRecognition?: any;
+    webkitSpeechRecognition?: any;
+  }
+}
 
 const SCRATCHPAD_STORAGE_KEY = "spark_transient_scratchpad_v1";
 
@@ -14,6 +21,18 @@ export const FloatingScratchpad: React.FC<FloatingScratchpadProps> = ({
   const [notes, setNotes] = useState<string[]>([]);
   const [currentInput, setCurrentInput] = useState("");
   const [copied, setCopied] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeechSupported, setIsSpeechSupported] = useState(true);
+
+  const recognitionRef = useRef<any>(null);
+
+  // Check Web Speech API availability on mount
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setIsSpeechSupported(false);
+    }
+  }, []);
 
   // Load transient scratchpad from localStorage on mount
   useEffect(() => {
@@ -32,6 +51,58 @@ export const FloatingScratchpad: React.FC<FloatingScratchpadProps> = ({
     }
   }, []);
 
+  // Toggle Voice Dictation
+  const toggleListening = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice dictation is not supported in this browser. Try Chrome, Edge, or Safari.");
+      return;
+    }
+
+    if (isListening) {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      setIsListening(false);
+    } else {
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-US";
+
+        recognition.onstart = () => {
+          setIsListening(true);
+        };
+
+        recognition.onresult = (event: any) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          if (transcript) {
+            setCurrentInput(transcript);
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error("Speech recognition error:", event.error);
+          setIsListening(false);
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+        };
+
+        recognitionRef.current = recognition;
+        recognition.start();
+      } catch (err) {
+        console.error("Failed to start speech recognition:", err);
+        setIsListening(false);
+      }
+    }
+  };
+
   // Save transient notes
   const saveNotes = (updated: string[]) => {
     setNotes(updated);
@@ -45,6 +116,12 @@ export const FloatingScratchpad: React.FC<FloatingScratchpadProps> = ({
   const handleAddNote = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!currentInput.trim()) return;
+
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    }
+
     const updated = [...notes, currentInput.trim()];
     saveNotes(updated);
     setCurrentInput("");
@@ -165,24 +242,51 @@ export const FloatingScratchpad: React.FC<FloatingScratchpadProps> = ({
             )}
           </div>
 
-          {/* Quick Add Input */}
-          <form onSubmit={handleAddNote} className="p-3 bg-white border-t border-[#E5D9CC] flex items-center gap-2">
-            <input
-              type="text"
-              value={currentInput}
-              onChange={(e) => setCurrentInput(e.target.value)}
-              placeholder="Jot down a quick thought..."
-              className="flex-1 p-2 bg-[#FAF6EE] border border-[#E5D9CC] rounded-xl text-xs text-[#2C1A11] focus:outline-none focus:border-[#2C1A11] font-sans"
-            />
-            <button
-              type="submit"
-              disabled={!currentInput.trim()}
-              className="p-2.5 bg-[#2C1A11] hover:bg-[#3D2619] disabled:opacity-40 text-[#FFFDF9] rounded-xl cursor-pointer transition-all shrink-0"
-              title="Add note item"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </form>
+          {/* Quick Add Input with Speech Dictation */}
+          <div className="p-3 bg-white border-t border-[#E5D9CC] space-y-2">
+            {isListening && (
+              <div className="flex items-center gap-2 bg-[#FEF3C7] text-[#78350F] px-3 py-1.5 rounded-xl border border-[#FDE68A] text-[10px] font-extrabold animate-pulse">
+                <Volume2 className="w-3.5 h-3.5 text-[#B45309] animate-bounce" />
+                <span>Listening hands-free... Speak your note clearly</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAddNote} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={currentInput}
+                onChange={(e) => setCurrentInput(e.target.value)}
+                placeholder={isListening ? "Listening to your voice..." : "Jot down or dictate a note..."}
+                className="flex-1 p-2 bg-[#FAF6EE] border border-[#E5D9CC] rounded-xl text-xs text-[#2C1A11] focus:outline-none focus:border-[#2C1A11] font-sans"
+              />
+
+              <button
+                type="button"
+                onClick={toggleListening}
+                className={`p-2.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
+                  isListening
+                    ? "bg-rose-600 text-white border-rose-700 animate-pulse shadow-md"
+                    : "bg-[#FAF6EE] hover:bg-[#FEF3C7] text-[#6B5344] border-[#E5D9CC] hover:border-[#FDE68A]"
+                }`}
+                title={isListening ? "Stop Voice Dictation" : "Start Voice Dictation (Hands-free)"}
+              >
+                {isListening ? (
+                  <MicOff className="w-4 h-4 text-white" />
+                ) : (
+                  <Mic className="w-4 h-4 text-[#B45309]" />
+                )}
+              </button>
+
+              <button
+                type="submit"
+                disabled={!currentInput.trim()}
+                className="p-2.5 bg-[#2C1A11] hover:bg-[#3D2619] disabled:opacity-40 text-[#FFFDF9] rounded-xl cursor-pointer transition-all shrink-0"
+                title="Add note item"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
 
           {/* Actions Footer */}
           {notes.length > 0 && (
