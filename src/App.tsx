@@ -353,6 +353,10 @@ export default function App() {
       <OnboardingGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
+        onNavigateTab={(tab) => {
+          setActiveTab(tab);
+          setIsGuideOpen(false);
+        }}
         onStartPlanning={() => {
           setActivePlan(null);
           setActiveTab("generator");

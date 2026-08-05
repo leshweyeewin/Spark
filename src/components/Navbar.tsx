@@ -170,15 +170,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* How to Use / Guide Button */}
+          {/* Simplified, non-intrusive Help icon button */}
           {onOpenGuide && (
             <button
               onClick={onOpenGuide}
-              className="px-2.5 py-1.5 bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#78350F] border border-[#FDE68A] transition-all cursor-pointer rounded-lg flex items-center gap-1.5 shrink-0 ml-1 font-bold shadow-2xs"
-              title="How to Use Spark Guide"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 bg-[#FAF6EE] hover:bg-[#FEF3C7] text-[#2C1A11] border border-[#E5D9CC] hover:border-[#FDE68A] transition-all cursor-pointer rounded-lg flex items-center gap-1.5 shrink-0 ml-1 group relative"
+              title="Interactive Walkthrough & Feature Help"
+              aria-label="Help & Walkthrough"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-[#B45309]" />
-              <span className="text-[10px] uppercase tracking-wider font-extrabold">Guide</span>
+              <HelpCircle className="w-4 h-4 text-[#B45309] group-hover:scale-110 transition-transform" />
+              <span className="hidden sm:inline text-[10px] uppercase tracking-wider font-extrabold text-[#78350F]">
+                Help
+              </span>
             </button>
           )}
 
@@ -195,12 +198,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* MOBILE & TABLET NAVIGATION (Vertical Dropdown + Atmosphere Trigger) */}
         <div className="flex xl:hidden items-center gap-1.5" ref={mobileMenuRef}>
-          {/* Guide Button for Mobile */}
+          {/* Help Button for Mobile */}
           {onOpenGuide && (
             <button
               onClick={onOpenGuide}
-              className="p-2 bg-[#FEF3C7] text-[#78350F] border border-[#FDE68A] rounded-xl flex items-center justify-center shrink-0 cursor-pointer"
-              title="How to Use Spark Guide"
+              className="p-2 bg-[#FAF6EE] hover:bg-[#FEF3C7] text-[#2C1A11] border border-[#E5D9CC] rounded-xl flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+              title="Help & Interactive Walkthrough"
+              aria-label="Help & Walkthrough"
             >
               <HelpCircle className="w-4 h-4 text-[#B45309]" />
             </button>
