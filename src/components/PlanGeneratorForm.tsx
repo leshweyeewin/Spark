@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Coffee, Sparkles, Clock, Compass, Users, Zap, GraduationCap, ChevronRight, HeartHandshake } from "lucide-react";
+import { Coffee, Sparkles, Clock, Compass, Users, Zap, GraduationCap, ChevronRight, HeartHandshake, HelpCircle } from "lucide-react";
 import { PRESET_SCENARIOS } from "../data/presets";
 import { CoffeePlanRequest } from "../server/api";
 import { PresetScenario } from "../types";
@@ -8,6 +8,7 @@ interface PlanGeneratorFormProps {
   onGenerate: (data: CoffeePlanRequest) => void;
   isLoading: boolean;
   onNavigateToTopics?: () => void;
+  onOpenGuide?: () => void;
 }
 
 const ICON_MAP: Record<string, React.ReactNode> = {
@@ -23,6 +24,7 @@ export const PlanGeneratorForm: React.FC<PlanGeneratorFormProps> = ({
   onGenerate,
   isLoading,
   onNavigateToTopics,
+  onOpenGuide,
 }) => {
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [personRole, setPersonRole] = useState("Product Manager / Senior Director");
@@ -56,13 +58,27 @@ export const PlanGeneratorForm: React.FC<PlanGeneratorFormProps> = ({
   return (
     <div className="space-y-10">
       {/* Editorial Hero Welcome Banner - Cozy Latte & Amber */}
-      <div className="bg-[#FFFDF9] border border-[#E5D9CC] rounded-2xl p-8 sm:p-12 space-y-6 relative overflow-hidden shadow-xs">
+      <div className="bg-[#FFFDF9] border border-[#E5D9CC] rounded-2xl p-6 sm:p-8 md:p-10 lg:p-12 space-y-6 relative overflow-hidden shadow-xs">
         <div className="max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-extrabold text-[#B45309] bg-[#FEF3C7] border border-[#FDE68A] px-3 py-1 rounded-full">
-            <Coffee className="w-3.5 h-3.5 text-[#B45309]" />
-            <span>The Cozy Coffee Chat Helper</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-extrabold text-[#B45309] bg-[#FEF3C7] border border-[#FDE68A] px-3 py-1 rounded-full">
+              <Coffee className="w-3.5 h-3.5 text-[#B45309]" />
+              <span>The Cozy Coffee Chat Helper</span>
+            </div>
+
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-extrabold text-[#2C1A11] bg-[#FAF6EE] hover:bg-[#FEF3C7] border border-[#E5D9CC] hover:border-[#FDE68A] px-3 py-1 rounded-full transition-all cursor-pointer shadow-2xs"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-[#B45309]" />
+                <span>How Spark Works (4 Steps)</span>
+              </button>
+            )}
           </div>
-          <h1 className="text-4xl sm:text-6xl font-serif font-black leading-[0.98] tracking-tight text-[#2C1A11]">
+
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black leading-[1.05] tracking-tight text-[#2C1A11]">
             Turn small talk into <span className="italic font-light text-[#B45309]">inspiring dialogue.</span>
           </h1>
           <p className="text-[#6B5344] text-sm sm:text-base leading-relaxed font-sans">

@@ -10,6 +10,7 @@ import { SavedPlansModal } from "./components/SavedPlansModal";
 import { AtmosphereBuilderModal, AtmosphereOverlay, ATMOSPHERE_THEMES, AtmosphereTheme } from "./components/AtmosphereBuilder";
 import { ChatHistoryView } from "./components/ChatHistoryView";
 import { FloatingScratchpad } from "./components/FloatingScratchpad";
+import { OnboardingGuideModal } from "./components/OnboardingGuideModal";
 import { CoffeePlan, QuestionItem, ChatHistoryEntry } from "./types";
 import { CoffeePlanRequest } from "./server/api";
 
@@ -74,6 +75,7 @@ export default function App() {
   const [currentAtmosphere, setCurrentAtmosphere] = useState<AtmosphereTheme>(ATMOSPHERE_THEMES[0]);
   const [showOverlay, setShowOverlay] = useState<boolean>(true);
   const [isAtmosphereOpen, setIsAtmosphereOpen] = useState<boolean>(false);
+  const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
 
   // Load saved plans, chat history, and atmosphere preferences on mount
   useEffect(() => {
@@ -244,6 +246,7 @@ export default function App() {
         historyCount={chatHistory.length}
         hasActivePlan={!!activePlan}
         onOpenAtmosphere={() => setIsAtmosphereOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
         currentThemeName={currentAtmosphere.name}
         overlayType={currentAtmosphere.overlayType}
       />
@@ -275,6 +278,7 @@ export default function App() {
                 onGenerate={handleGeneratePlan}
                 isLoading={isLoading}
                 onNavigateToTopics={() => setActiveTab("topics")}
+                onOpenGuide={() => setIsGuideOpen(true)}
               />
             )}
           </div>
@@ -343,6 +347,16 @@ export default function App() {
         onSelectTheme={handleSelectAtmosphere}
         showOverlayAnimation={showOverlay}
         onToggleOverlay={handleToggleOverlay}
+      />
+
+      {/* Onboarding & Workflow Guide Modal */}
+      <OnboardingGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+        onStartPlanning={() => {
+          setActivePlan(null);
+          setActiveTab("generator");
+        }}
       />
 
       {/* Floating Scratchpad Widget */}
